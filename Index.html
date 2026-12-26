@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VF - صديقك الافتراضي</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --border: #334155;
+      --user-msg: #6366f1;
+      --vf-msg: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 70px;
+    }
+
+    header {
+      padding: 16px 20px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    .streak-badge {
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .page {
+      display: none;
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    p.muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    button.btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button.btn:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Home Avatar */
+    .vf-hero {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .vf-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      border: 4px solid var(--border);
+      overflow: hidden;
+    }
+
+    .vf-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Mood Selector */
+    .moods {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mood-btn {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      color: var(--text);
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mood-btn span {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .mood-btn.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.2);
+    }
+
+    /* Chat */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 300px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-bottom: 8px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-start;
+      background: var(--user-msg);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.vf {
+      align-self: flex-end;
+      background: var(--vf-msg);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .chat-input-bar input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .chat-input-bar button {
+      width: auto;
+      padding: 0 20px;
+    }
+
+    /* Notes & Friends */
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .note-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .note-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 6px;
+      z-index: 20;
+    }
+
+    nav.bottom-nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    nav.bottom-nav button span {
+      font-size: 1.25rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">VF - صديقك الافتراضي</div>
+      <div class="streak-badge" id="headerStreak">🔥 0 يوم</div>
+    </header>
+
+    <!-- 1. صفحة التسجيل -->
+    <section id="page-auth" class="page active">
+      <div class="card">
+        <h2>أهلاً بيك في VF 👋</h2>
+        <p class="muted" style="margin-bottom: 14px;">
+          صديقك الافتراضي الوحيد اللي هيفهمك، يفتكر مذكراتك، ويساعدك في المذاكرة.
+        </p>
+
+        <label>اسمك</label>
+        <input id="regName" type="text" placeholder="مثال: أحمد" />
+
+        <label>اسم الـ VF بتاعك</label>
+        <input id="regVfName" type="text" placeholder="مثال: زين" />
+
+        <label>البريد الإلكتروني</label>
+        <input id="regEmail" type="email" placeholder="example@email.com" />
+
+        <label>اوصف شخصيتك في سطر أو سطرين</label>
+        <textarea id="regPersonality" rows="2" placeholder="أنا هادي وبحب أهزر، وبزهق بسرعة من المذاكرة"></textarea>
+
+        <label>اوصف شكل الـ VF بتاعك</label>
+        <textarea id="regVfDesc" rows="2" placeholder="ولد شعره أسود، لابس هودي أحمر، شكله هادي ومبتسم"></textarea>
+
+        <button class="btn" onclick="createVF()">اعمل VF بتاعي</button>
+      </div>
+    </section>
+
+    <!-- 2. الصفحة الرئيسية -->
+    <section id="page-home" class="page">
+      <div class="card vf-hero">
+        <div class="vf-avatar" id="homeAvatar">🤖</div>
+        <h2 id="homeVfName">VF</h2>
+        <p class="muted" id="homeGreeting">أهلاً يا صديقي!</p>
+        <div style="margin-top: 10px;">
+          <span class="streak-badge" id="homeStreak">🔥 1 يوم ستريك</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>مزاجك إيه النهاردة؟</h2>
+        <div class="moods">
+          <button class="mood-btn" onclick="setMood('زعلان جداً', this)"><span>😭</span>زعلان</button>
+          <button class="mood-btn" onclick="setMood('متضايق', this)"><span>😕</span>متضايق</button>
+          <button class="mood-btn" onclick="setMood('عادي', this)"><span>😐</span>عادي</button>
+          <button class="mood-btn" onclick="setMood('كويس', this)"><span>🙂</span>كويس</button>
+          <button class="mood-btn" onclick="setMood('مبسوط', this)"><span>😄</span>مبسوط</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>نظام المذاكرة الحالي</h2>
+        <p class="muted" id="homeStudyPlan">لسه ما حددتش خطة مذاكرة. احكيلي موقفك الدراسي في الشات!</p>
+      </div>
+
+      <div class="card">
+        <h2>آخر مذكرة</h2>
+        <p class="muted" id="homeLastNote">مفيش مذكرات لسه. ابدأ اكتب أول مذكرة في صفحة المذكرات!</p>
+      </div>
+    </section>
+
+    <!-- 3. صفحة الشات -->
+    <section id="page-chat" class="page">
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-bar">
+        <input id="chatInput" type="text" placeholder="اكتب رسالتك أو قول: اقرأ المذكرة رقم 1" onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button class="btn" onclick="sendMessage()">إرسال</button>
+      </div>
+    </section>
+
+    <!-- 4. صفحة المذكرات -->
+    <section id="page-notes" class="page">
+      <div class="card">
+        <h2>اكتب مذكرة جديدة 📝</h2>
+        <textarea id="noteInput" rows="3" placeholder="اكتب اللي حاسس بيه أو اللي حصل النهاردة..."></textarea>
+        <button class="btn" onclick="saveNote()">حفظ المذكرة</button>
+      </div>
+      <div class="card">
+        <h2>مذكراتك</h2>
+        <div id="notesList"><p class="muted">مفيش مذكرات لسه.</p></div>
+      </div>
+    </section>
+
+    <!-- 5. صفحة الأصدقاء -->
+    <section id="page-friends" class="page">
+      <div class="card">
+        <h2>إضافة صديق</h2>
+        <input id="friendInput" type="text" placeholder="اسم الصديق أو البريد الإلكتروني" />
+        <button class="btn" onclick="addFriend()">إضافة</button>
+      </div>
+      <div class="card">
+        <h2>قائمة الأصدقاء</h2>
+        <div id="friendsList">
+          <p class="muted">لسه ما ضفتش أصدقاء.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav hidden" id="bottomNav">
+      <button onclick="showPage('home')" id="nav-home" class="active"><span>🏠</span>الرئيسية</button>
+      <button onclick="showPage('chat')" id="nav-chat"><span>💬</span>الشات</button>
+      <button onclick="showPage('notes')" id="nav-notes"><span>📓</span>المذكرات</button>
+      <button onclick="showPage('friends')" id="nav-friends"><span>👥</span>الأصدقاء</button>
+    </nav>
+  </div>
+
+  <script>
+    let state = JSON.parse(localStorage.getItem('vf_state')) || {
+      user: null,
+      streak: 1,
+      mood: '',
+      studyPlan: 'جلسات بومودورو 25 دقيقة مذاكرة + 5 دقايق راحة، وابدأ بالأسهل عشان ما تزهقش.',
+      messages: [],
+      notes: [],
+      friends: []
+    };
+
+    function saveState() {
+      localStorage.setItem('vf_state', JSON.stringify(state));
+    }
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + name);
+      if (navBtn) navBtn.classList.add('active');
+      renderAll();
+    }
+
+    function createVF() {
+      const name = document.getElementById('regName').value.trim();
+      const vfName = document.getElementById('regVfName').value.trim() || 'VF';
+      const email = document.getElementById('regEmail').value.trim();
+      const personality = document.getElementById('regPersonality').value.trim();
+      const vfDesc = document.getElementById('regVfDesc').value.trim();
+
+      if (!name) {
+        alert('اكتب اسمك الأول يا بطل!');
+        return;
+      }
+
+      state.user = { name, vfName, email, personality, vfDesc };
+      state.streak = 1;
+      state.messages = [{
+        sender: 'vf',
+        text: `أهلاً يا ${name}! أنا ${vfName}، صديقك الافتراضي. احكيلي يومك ماشي إزاي أو لو عندك مذاكرة نرتبها سوا!`
+      }];
+      saveState();
+
+      document.getElementById('bottomNav').classList.remove('hidden');
+      showPage('home');
+    }
+
+    function setMood(mood, btn) {
+      state.mood = mood;
+      saveState();
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function saveNote() {
+      const text = document.getElementById('noteInput').value.trim();
+      if (!text) return;
+      const note = {
+        number: state.notes.length + 1,
+        content: text,
+        date: new Date().toLocaleDateString('ar-EG')
+      };
+      state.notes.unshift(note);
+      document.getElementById('noteInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function addFriend() {
+      const name = document.getElementById('friendInput').value.trim();
+      if (!name) return;
+      state.friends.push({ name, streak: 1 });
+      document.getElementById('friendInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.messages.push({ sender: 'user', text });
+      input.value = '';
+
+      // رد مبدئي ذكي (قبل ربط Gemini API في الخطوة الجاية)
+      let reply = `فاهمك يا ${state.user ? state.user.name : 'صاحبي'}. قوللي تفاصيل أكتر عشان أساعدك.`;
+
+      const noteMatch = text.match(/(\d+)/);
+      if (text.includes('مذكرة') && noteMatch) {
+        const num = parseInt(noteMatch[1]);
+        const found = state.notes.find(n => n.number === num);
+        if (found) {
+          reply = `قريت المذكرة رقم ${num}: "${found.content}". احكيلي إيه اللي حصل بعدها أو حاسس بإيه دلوقتي؟`;
+        } else {
+          reply = `دورت على المذكرة رقم ${num} بس ملقيتهاش. اكتبها في صفحة المذكرات الأول!`;
+        }
+      } else if (text.includes('امتحان') || text.includes('مذاكرة') || text.includes('أذاكر')) {
+        state.studyPlan = 'ابدأ بـ 3 جلسات: 25 دقيقة تركيز + 5 دقايق راحة، وابدأ بأسهل جزء عشان تدخل في المود.';
+        reply = `ولا تقلق! عملتلك خطة سريعة: 25 دقيقة مذاكرة + 5 دقايق راحة، وابدأ بأسهل جزء. عايز نبدأ بإيه؟`;
+      }
+
+      state.messages.push({ sender: 'vf', text: reply });
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!state.user) return;
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('headerStreak').textContent = `🔥 ${state.streak} يوم`;
+      document.getElementById('homeStreak').textContent = `🔥 ${state.streak} يوم ستريك`;
+      document.getElementById('homeVfName').textContent = state.user.vfName;
+      document.getElementById('homeGreeting').textContent = `أهلاً يا ${state.user.name}، عامل إيه النهاردة؟`;
+      document.getElementById('homeStudyPlan').textContent = state.studyPlan;
+
+      if (state.notes.length > 0) {
+        document.getElementById('homeLastNote').textContent = `مذكرة #${state.notes[0].number}: ${state.notes[0].content}`;
+      }
+
+      // Render Chat
+      const chatBox = document.getElementById('chatBox');
+      chatBox.innerHTML = state.messages.map(m =>
+        `<div class="msg ${m.sender}">${m.text}</div>`
+      ).join('');
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Render Notes
+      const notesList = document.getElementById('notesList');
+      if (state.notes.length === 0) {
+        notesList.innerHTML = '<p class="muted">مفيش مذكرات لسه.</p>';
+      } else {
+        notesList.innerHTML = state.notes.map(n => `
+          <div class="note-item">
+            <div class="note-header">
+              <span>مذكرة رقم ${n.number}</span>
+              <span>${n.date}</span>
+            </div>
+            <div>${n.content}</div>
+          </div>
+        `).join('');
+      }
+
+      // Render Friends
+      const friendsList = document.getElementById('friendsList');
+      if (state.friends.length === 0) {
+        friendsList.innerHTML = '<p class="muted">لسه ما ضفتش أصدقاء.</p>';
+      } else {
+        friendsList.innerHTML = state.friends.map(f => `
+          <div class="item-row">
+            <span>${f.name}</span>
+            <span class="streak-badge">🔥 ${f.streak} يوم</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    if (state.user) {
+      document.getElementById('bottomNav').classList.remove('hidden');
+      showPage('home');
+    }
+  </script>
+</body>
+</html>
