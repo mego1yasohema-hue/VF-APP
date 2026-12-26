@@ -616,10 +616,10 @@
           if (planMatch) {
             state.studyPlan = planMatch[1].trim();
             reply = reply.replace(planMatch[0], '').trim();
-          }
-        } catch (err) {
-          reply = `حصل خطأ في الاتصال بـ Gemini API. تأكد من المفتاح في الإعدادات (⚙️).`;
-        }
+            {
+              } catch (err) {
+          reply = `الخطأ الحقيقي: ${err.message}`;
+              }
       } else {
         if (referencedNote) {
           reply = `قريت المذكرة رقم ${referencedNote.number}: "${referencedNote.content}". احكيلي إيه اللي حصل بعدها؟ (أضف مفتاح Gemini من ⚙️ لردود أذكى)`;
